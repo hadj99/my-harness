@@ -40,7 +40,12 @@ jobs:
           ls "$ANDROID_HOME"
           yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
           "$SDKM" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264"
-          export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          # sdkmanager installs side-by-side NDKs under ndk/<version>; pick the
+          # newest installed directory rather than hard-coding a version path.
+          NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/*/ 2>/dev/null | sort | tail -1)"
+          NDK_HOME="${NDK_HOME%/}"
+          echo "Using NDK_HOME=$NDK_HOME"
+          export NDK_HOME
           {
             echo "ANDROID_HOME=$ANDROID_HOME"
             echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
@@ -49,7 +54,7 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          sdkmanager --version
+          "$SDKM" --version
           ls "$NDK_HOME" | head -5
 
       - name: Set up Rust + Android targets
