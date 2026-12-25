@@ -13,6 +13,10 @@ jobs:
   build-windows:
     name: Build Windows installer
     runs-on: windows-latest
+    # `secrets` is not allowed in step `if:` conditions, so evaluate it here
+    # (job env may reference secrets) and gate the signing step on the env var.
+    env:
+      HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
     steps:
       - uses: actions/checkout@v4
 
