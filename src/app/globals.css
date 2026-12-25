@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: #0b0e13;
+  color: #e6e9ee;
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+/* Slim, dark scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3340 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a3340;
+  border-radius: 8px;
+}
+
+/* Rendered markdown inside chat messages */
+.md > *:first-child {
+  margin-top: 0;
+}
+.md > *:last-child {
+  margin-bottom: 0;
+}
+.md p {
+  margin: 0.5em 0;
+  line-height: 1.55;
+}
+.md ul,
+.md ol {
+  margin: 0.5em 0;
+  padding-left: 1.4em;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li {
+  margin: 0.25em 0;
+}
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  margin: 0.8em 0 0.4em;
+  font-weight: 600;
+}
+.md code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.1em 0.35em;
+  border-radius: 6px;
+  font-size: 0.88em;
+}
+.md pre {
+  background: #0d1117;
+  border: 1px solid #1f2733;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+  margin: 0.6em 0;
+}
+.md pre code {
+  background: transparent;
+  padding: 0;
+}
+.md a {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+.md table {
+  border-collapse: collapse;
+  margin: 0.6em 0;
+  display: block;
+  overflow-x: auto;
+}
+.md th,
+.md td {
+  border: 1px solid #26303d;
+  padding: 6px 10px;
+}
+.md blockquote {
+  border-left: 3px solid #334155;
+  padding-left: 12px;
+  color: #a8b3c2;
+  margin: 0.6em 0;
+}
+
+/* Blinking cursor while the assistant is streaming */
+.streaming-cursor::after {
+  content: "▍";
+  margin-left: 2px;
+  color: #7dd3fc;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Android safe-area helpers (notch / gesture bar) */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}

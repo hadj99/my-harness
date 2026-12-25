@@ -1,15 +1,21 @@
 {
-  "name": "nextjs-postgresql-template",
+  "name": "local-llm-harness",
+  "version": "0.1.0",
   "private": true,
+  "description": "Local LLM chat app (WebLLM) with a Windows desktop build and an Android companion that connects to it over the LAN.",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri",
+    "gen:icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
     "@mlc-ai/web-llm": "^0.2.89",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-barcode-scanner": "^2.2.1",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "framer-motion": "^15.0.3",
@@ -18,6 +24,7 @@
     "next": "16.4.6",
     "pdfjs-dist": "^6.5.438",
     "pg": "8.20.0",
+    "qrcode.react": "^4.2.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-markdown": "^10.1.0",
@@ -25,6 +32,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "22.19.15",
     "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
@@ -32,6 +40,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
+    "pngjs": "^7.0.0",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"

@@ -1,0 +1,21 @@
+# dependencies / build output
+node_modules/
+.next/
+out/
+dist/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/android/.gradle/
+keystore.properties
+*.jks
+*.keystore
+
+# local env / misc
+.env*.local
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+__pycache__/
+*.pyc
