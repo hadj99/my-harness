@@ -190,7 +190,7 @@ async fn handle_connection(
             } else {
                 Err(Response::builder()
                     .status(401)
-                    .body(())
+                    .body(Some("Unauthorized".to_string()))
                     .expect("valid response builder"))
             }
         },
