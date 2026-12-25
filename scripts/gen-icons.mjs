@@ -95,8 +95,10 @@ function downscale(src, size) {
 
 const base = render(SIZE);
 const files = new Map();
-for (const size of [1024, 512, 256, 128, 64, 48, 32]) {
+const pngBySize = new Map();
+for (const size of [1024, 512, 256, 128, 64, 48, 32, 16]) {
   const png = size === SIZE ? base : downscale(base, size);
+  pngBySize.set(size, png);
   files.set(size, PNG.sync.write(png));
 }
 writeFileSync(join(outDir, "icon.png"), files.get(1024));
@@ -104,10 +106,43 @@ writeFileSync(join(outDir, "128x128.png"), files.get(128));
 writeFileSync(join(outDir, "128x128@2x.png"), files.get(256));
 writeFileSync(join(outDir, "32x32.png"), files.get(32));
 
-// Windows .ico with PNG-compressed entries (supported since Vista).
+// Windows .ico in the classic BMP/DIB format (ICONDIRENTRY + BITMAPINFOHEADER,
+// XOR mask bottom-up BGRA, 1bpp AND mask). rc.exe rejects PNG-compressed ICO
+// entries with RC2175 ("not in 3.00 format"), so don't use those for the .exe
+// resource / NSIS installer icon.
+function dibFor(png) {
+  const n = png.width;
+  const header = Buffer.alloc(40);
+  header.writeInt32LE(40, 0); // BITMAPINFOHEADER size
+  header.writeInt32LE(n, 4); // width
+  header.writeInt32LE(2 * n, 8); // height: XOR + AND masks
+  header.writeUInt16LE(1, 12); // planes
+  header.writeUInt16LE(32, 14); // bit count
+  const andRowBytes = Math.ceil(n / 32) * 4;
+  header.writeUInt32LE(n * n * 4 + andRowBytes * n, 20); // image size
+
+  const xor = Buffer.alloc(n * n * 4);
+  const and = Buffer.alloc(andRowBytes * n);
+  for (let row = 0; row < n; row++) {
+    const srcY = n - 1 - row; // bottom-up
+    for (let x = 0; x < n; x++) {
+      const si = (srcY * n + x) * 4;
+      const di = (row * n + x) * 4;
+      xor[di] = png.data[si + 2]; // B
+      xor[di + 1] = png.data[si + 1]; // G
+      xor[di + 2] = png.data[si]; // R
+      xor[di + 3] = png.data[si + 3]; // A
+      if (png.data[si + 3] < 128) {
+        and[row * andRowBytes + (x >> 3)] |= 1 << (7 - (x & 7));
+      }
+    }
+  }
+  return Buffer.concat([header, xor, and]);
+}
+
 function makeIco(entries) {
   const header = Buffer.alloc(6);
-  header.writeUInt16LE(0, 2); // type 1 = icon
+  header.writeUInt16LE(1, 2); // type 1 = icon
   header.writeUInt16LE(entries.length, 4);
   const dir = Buffer.alloc(16 * entries.length);
   const chunks = [];
@@ -127,12 +162,8 @@ function makeIco(entries) {
   });
   return Buffer.concat([header, dir, ...chunks]);
 }
-const ico = makeIco([
-  { size: 256, data: files.get(256) },
-  { size: 128, data: files.get(128) },
-  { size: 64, data: files.get(64) },
-  { size: 48, data: files.get(48) },
-  { size: 32, data: files.get(32) },
-]);
+const ico = makeIco(
+  [128, 64, 48, 32, 16].map((size) => ({ size, data: dibFor(pngBySize.get(size)) })),
+);
 writeFileSync(join(outDir, "icon.ico"), ico);
 console.log("icons written to", outDir);
