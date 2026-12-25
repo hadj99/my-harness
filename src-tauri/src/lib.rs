@@ -180,17 +180,21 @@ async fn handle_connection(
     let session_id = uuid::Uuid::new_v4().simple().to_string();
 
     // Validate the pairing token during the WebSocket handshake.
-    let ws = match tokio_tungstenite::accept_hdr_async(stream, move |req: &Request| {
-        let provided = query_param(req.uri().query(), "token");
-        if provided.as_deref() == Some(expected_token.as_str()) {
-            Ok(Response::new(None))
-        } else {
-            Err(Response::builder()
-                .status(401)
-                .body(None)
-                .expect("valid response builder"))
-        }
-    })
+    // tungstenite 0.24's Callback is FnOnce(&Request, Response) -> Result<...>.
+    let ws = match tokio_tungstenite::accept_hdr_async(
+        stream,
+        move |req: &Request, resp: Response<Option<Vec<u8>>>| {
+            let provided = query_param(req.uri().query(), "token");
+            if provided.as_deref() == Some(expected_token.as_str()) {
+                Ok(resp)
+            } else {
+                Err(Response::builder()
+                    .status(401)
+                    .body(None)
+                    .expect("valid response builder"))
+            }
+        },
+    )
     .await
     {
         Ok(ws) => ws,
