@@ -183,14 +183,14 @@ async fn handle_connection(
     // tungstenite 0.24's Callback is FnOnce(&Request, Response) -> Result<...>.
     let ws = match tokio_tungstenite::accept_hdr_async(
         stream,
-        move |req: &Request, resp: Response<Option<Vec<u8>>>| {
+        move |req: &Request, resp: Response<()>| {
             let provided = query_param(req.uri().query(), "token");
             if provided.as_deref() == Some(expected_token.as_str()) {
                 Ok(resp)
             } else {
                 Err(Response::builder()
                     .status(401)
-                    .body(None)
+                    .body(())
                     .expect("valid response builder"))
             }
         },
