@@ -267,8 +267,14 @@ async fn handle_connection(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_barcode_scanner::init())
+    let mut builder = tauri::Builder::default();
+    // The barcode-scanner crate is `#![cfg(mobile)]` (empty on desktop), so
+    // `init()` only exists when building for Android/iOS.
+    #[cfg(mobile)]
+    {
+        builder = builder.plugin(tauri_plugin_barcode_scanner::init());
+    }
+    builder
         .manage(RelayState::default())
         .invoke_handler(tauri::generate_handler![
             start_relay,
