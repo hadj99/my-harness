@@ -40,7 +40,7 @@ jobs:
       # Optional Authenticode signing — only runs when the WINDOWS_CERTIFICATE
       # secret (base64 .pfx) and WINDOWS_CERTIFICATE_PASSWORD are provided.
       - name: Sign installers (if a certificate secret is configured)
-        if: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
+        if: env.HAS_WINDOWS_CERT == 'true'
         shell: pwsh
         env:
           WINDOWS_CERTIFICATE_B64: ${{ secrets.WINDOWS_CERTIFICATE }}

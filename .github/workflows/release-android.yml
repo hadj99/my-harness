@@ -28,16 +28,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # exports ANDROID_HOME for subsequent steps
       - name: Set up Android SDK
-        id: android-sdk
         uses: android-actions/setup-android@v3
 
       - name: Install Android SDK packages
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
+      # exports NDK_HOME for subsequent steps
       - name: Set up Android NDK
-        id: android-ndk
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r26c
@@ -57,8 +57,6 @@ jobs:
 
       - name: Generate the Android project
         env:
-          ANDROID_HOME: ${{ steps.android-sdk.outputs.android-sdk-path }}
-          NDK_HOME: ${{ steps.android-ndk.outputs.ndk-path }}
           CI: "true"
         run: npx tauri android init
 
@@ -77,7 +75,7 @@ jobs:
             KEY_ALIAS="${ANDROID_KEY_ALIAS:-upload}"
             KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
           else
-            echo "::warning::No ANDROID_KEY_BASE64 secret set — generating an ephemeral keystore for this run only. Installs will work, but future APKs signed with a different key will not upgrade over this one. Add the ANDROID_* secrets (see README) for stable updates."
+            echo "::warning::No ANDROID_KEY_BASE64 secret set - generating an ephemeral keystore for this run only. Installs will work, but future APKs signed with a different key will not upgrade over this one. Add the ANDROID_* secrets (see README) for stable updates."
             KEY_ALIAS="upload"
             KEY_PASSWORD="localllm-ci-$(date +%s)"
             keytool -genkey -v -keystore "$RUNNER_TEMP/keystore.jks" -keyalg RSA -keysize 2048 -validity 10000 -alias "$KEY_ALIAS" -storepass "$KEY_PASSWORD" -keypass "$KEY_PASSWORD" -dname "CN=Local LLM CI, OU=dev, O=LocalLLM, L=Oran, ST=Oran, C=DZ"
@@ -87,15 +85,12 @@ jobs:
             echo "password=$KEY_PASSWORD"
             echo "storeFile=$RUNNER_TEMP/keystore.jks"
           } > keystore.properties
-          cat keystore.properties
 
       - name: Patch manifest (cleartext LAN + camera) and Gradle signing
         run: python3 scripts/patch-android.py
 
       - name: Build release APK (universal)
         env:
-          ANDROID_HOME: ${{ steps.android-sdk.outputs.android-sdk-path }}
-          NDK_HOME: ${{ steps.android-ndk.outputs.ndk-path }}
           CI: "true"
         run: npx tauri android build --apk
 
